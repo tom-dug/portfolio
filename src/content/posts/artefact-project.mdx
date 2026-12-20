@@ -19,12 +19,12 @@ import architecture from "@/assets/images/architecture.png";
 
 
 ## Project description
+
 Artefact is a semester-long robotics project at Télécom Paris. In a team of four, we designed, built, and programmed a small wheeled robot running Python on a Raspberry Pi.
 
 The robot had to operate inside a circular arena (1.5 m radius) marked with ArUco tags: four large reference beacons around the edge for localization, and smaller target flags split across sectors. The project was evaluated in two stages:
-
-- Solo stage: Enter the arena autonomously, localize using the beacons, map the flags, and report captures to an evaluation server.
-- Multi-robot stage: Connect our robot to a shared coordination server (Maestro) built across several teams so multiple robots could split the arena and capture flags together.
+- **Solo stage:** Enter the arena autonomously, localize using the beacons, map the flags, and report captures to an evaluation server.
+- **Multi-robot stage:** Connect our robot to a shared coordination server (Maestro) built across several teams so multiple robots could split the arena and capture flags together.
 
 <figure>
   <Image src={robot} alt="Our Artefact robot" width={500} class="rounded"/>
@@ -33,14 +33,14 @@ The robot had to operate inside a circular arena (1.5 m radius) marked with ArUc
   </figcaption>
 </figure>
 
+
 ## How the system works
 
 We split the software into four modules running on the Raspberry Pi:
-
-- Control (controle): Motor control, encoder-based odometry, trilateration from beacon distances, autonomous navigation, and an adapter (puppet.py) to run commands from the shared group server.
-- Computer vision (camera): Camera calibration and OpenCV ArUco detection to estimate the distance and angle to each marker (solvePnP).
-- Web interface (web): A Flask and WebSocket dashboard used for manual driving, live logs, battery monitoring, a minimap, and tuning calibration parameters.
-- Power monitoring (batterie): An I2C wattmeter (INA219) measuring power draw and estimating battery level from voltage readings.
+- **Control (`controle`):** Motor control, encoder-based odometry, trilateration from beacon distances, autonomous navigation, and an adapter (`puppet.py`) to run commands from the shared group server.
+- **Computer vision (`camera`):** Camera calibration and OpenCV ArUco detection to estimate the distance and angle to each marker (`solvePnP`).
+- **Web interface (`web`):** A Flask and WebSocket dashboard used for manual driving, live logs, battery monitoring, a minimap, and tuning calibration parameters.
+- **Power monitoring (`batterie`):** An I2C wattmeter (INA219) measuring power draw and estimating battery level from voltage readings.
 
 <figure>
   <Image src={architecture} alt="Our software architecture" width={700} class="rounded dark:bg-neutral-100 p-4"/>
@@ -52,22 +52,20 @@ We split the software into four modules running on the Raspberry Pi:
 
 ## Role in the team
 
-I owned the control logic and server communication, and helped across other modules when integration issues came up:
-
-- Telemetry and evaluation server API: Built the HTTP client to fetch target flags, report captures, and send periodic position updates in an asyncio loop without blocking robot movement. Wrote the automated test script for position reporting.
-- Autonomous navigation and movement: Worked on the high-level Robot control logic (goto, orient, beacon-based calibration, trilateration, and the solo exploration/capture routine) using async encoder-based odometry.
-- Camera debugging and refactoring: Helped fix a bug where detected flags were not reaching the high-level control loop, and refactored the camera's high-level Python wrapper (VisionRobot) with multi-frame sampling to reduce noisy readings.
-- Hardware and testing: Took part in chassis design, wiring, assembly, Raspberry Pi setup, and arena testing.
+I owned the **control logic and server communication**, and helped across other modules when integration issues came up:
+- **Telemetry and evaluation server API:** Built the HTTP client to fetch target flags, report captures, and send periodic position updates in an `asyncio` loop without blocking robot movement. Wrote the automated test script for position reporting.
+- **Autonomous navigation and movement:** Worked on the high-level `Robot` control logic (`goto`, `orient`, beacon-based calibration, trilateration, and the solo exploration/capture routine) using async encoder-based odometry.
+- **Camera debugging and refactoring:** Helped fix a bug where detected flags were not reaching the high-level control loop, and refactored the camera's high-level Python wrapper (`VisionRobot`) with multi-frame sampling to reduce noisy readings.
+- **Hardware and testing:** Took part in chassis design, wiring, assembly, Raspberry Pi setup, and arena testing.
 
 
 ## Results and takeaways
 
-Our robot was reliable on its own: localization, straight-line odometry (~0.17 m/s), and remote command execution from the shared server all worked during the final evaluation (about 6W idle, 9W moving, and ~1% CPU without video streaming).
+Our robot was reliable on its own: localization, straight-line odometry (~0.17 m/s), and remote command execution from the shared server all worked during the final evaluation (about 6 W idle, 9 W moving, and ~1% CPU without video streaming).
 
 The multi-robot evaluation was harder. The group's initial shared strategy was too complex to debug in time, so we fell back to a simpler zone-splitting approach ("Plan B") that still captured several flags despite late integration bugs.
 
-Main takeaways:
-
-- Defining clean boundaries between modules (and exposing a simple interface to the shared server via puppet.py) made our robot easy to test and integrate, even while other parts were still changing.
+**Main takeaways:**
+- Defining clean boundaries between modules (and exposing a simple interface to the shared server via `puppet.py`) made our robot easy to test and integrate, even while other parts were still changing.
 - In a multi-team system, a simple coordination strategy tested early beats an ambitious one finished the day before.
 
