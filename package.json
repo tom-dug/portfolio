@@ -23,6 +23,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.12",
     "dayjs": "^1.11.23",
+    "flag-icons": "^7.9.0",
     "lodash.kebabcase": "^4.1.1",
     "rehype-callouts": "^2.2.0",
     "remark-collapse": "^0.1.2",

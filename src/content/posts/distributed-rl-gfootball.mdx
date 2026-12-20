@@ -1,0 +1,50 @@
+---
+title: Distributed Reinforcement Learning on Google Research Football
+author: Tom Dugail
+pubDatetime: 2026-12-10T12:00:00.000Z
+slug: distributed-rl-gfootball
+featured: true
+draft: false
+tags:
+  - Python
+  - PyTorch
+  - Distributed Systems
+  - Reinforcement Learning
+description: Asynchronous Ape-X Double DQN training platform built with PyTorch and gRPC
+---
+
+## Project description
+
+This is a personal project where I built an asynchronous, distributed reinforcement learning platform in Python to train an agent on **Google Research Football (`gfootball`)**.
+
+The goal was to combine software systems engineering with deep reinforcement learning—building the full training stack from scratch with **PyTorch** and **gRPC** rather than using an off-the-shelf RL framework. The architecture is inspired by **Ape-X DQN**: multiple worker processes collect game experience in parallel while a central learner trains a neural network asynchronously.
+
+I started with a single-process **Double DQN** baseline on the `academy_empty_goal` scenario (reaching a 90% goal rate in pure evaluation), then decoupled experience collection from training to scale across multiple workers on harder scenarios such as `academy_run_to_score_with_keeper`.
+
+## How the system works
+
+The system splits simulation and training into two separate components communicating over **gRPC** with a shared Protocol Buffers contract (`proto/learner.proto`):
+
+- **Workers (`worker.py`):** Independent CPU processes running `gfootball` (`simple115v2` 115-float observations, 19 discrete actions). Each worker runs inference on a local copy of the Q-network (`115 → 256 → 256 → 19` MLP), batches transitions, sends them to the learner (`PushTransitions`), and periodically pulls updated model weights (`GetWeights`).
+- **Learner (`learner.py`):** A gRPC server with three concurrent responsibilities:
+  - Ingesting transition batches into a thread-safe circular NumPy replay buffer (`ThreadSafeReplayBuffer`).
+  - Running the PyTorch Double DQN training loop (target network, Huber/`SmoothL1Loss`, gradient clipping) and publishing versioned weight snapshots.
+  - Running a decoupled background evaluation thread that tests weight snapshots at ε = 0, logs metrics to CSV, and saves the best checkpoint.
+- **Serialization (`weights_utils.py`):** Converts PyTorch `state_dict` tensors to raw `float32` byte buffers inside Protobuf messages and reconstructs them on the worker side.
+
+## Key engineering decisions
+
+Because I built the entire stack myself, most of the interesting problems were at the boundary between ML and systems:
+
+- **Off-policy algorithm for asynchrony:** Chose Double DQN over on-policy methods like PPO so the learner can train continuously from slightly stale worker transitions without synchronization barriers.
+- **Lock separation & vectorized replay buffer:** Pre-allocated circular NumPy arrays with vectorized `push_batch` (handling wrap-around cleanly, covered by concurrency unit tests). Protobuf deserialization happens outside the buffer lock, and cached serialized weights use a separate lock to avoid blocking incoming workers during training steps.
+- **Update-to-Data (UTD) throttling:** Instead of sleeping a fixed duration in the training loop, the learner regulates gradient updates against a cumulative count of ingested transitions (`target_utd`) so training does not overfit when data arrives slowly.
+- **Multi-worker stability & resilience:** Assigned each worker a different exploration rate (Ape-X style ε_i), pinned worker CPU threads (`OMP_NUM_THREADS=1`, `MKL_NUM_THREADS=1`, `torch.set_num_threads(1)`) to avoid thread contention across processes, and wrapped RPC calls in exponential backoff with jitter and timeouts.
+
+## Results and next steps
+
+The local Double DQN baseline reaches a **90% goal rate** on `academy_empty_goal` (evaluated at ε = 0, 0 own goals). The distributed learner/worker pipeline runs end-to-end with periodic checkpointing on `academy_run_to_score_with_keeper`, and the thread-safe replay buffer is verified by unit tests.
+
+**Currently in progress:**
+- Running controlled 1-worker vs. 4-worker throughput and wall-clock convergence benchmarks.
+- Packaging the learner and workers with Docker Compose (`--scale worker=N`), `SIGTERM` graceful shutdown, and lightweight RPC latency tracking (`p50`/`p95`).

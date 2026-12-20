@@ -13,6 +13,9 @@ tags:
 description: Orbital and quantum simulator measuring how relativistic Doppler shifts affect satellite-to-ground photon interference
 ---
 
+import { Image } from "astro:assets";
+import poster from "@/assets/pdf/poster_en.pdf";
+
 ## Project description
 
 Artishow is a semester-long research-oriented engineering project at Télécom Paris in teams of four. My team and I, supervised by two researchers, studied how satellite motion degrades quantum communications between a satellite and a ground station.
@@ -20,6 +23,7 @@ Artishow is a semester-long research-oriented engineering project at Télécom P
 Satellite-based quantum networks rely on photons sent from orbit to ground stations, where two-photon interference (the Hong-Ou-Mandel effect) is used for Bell-state measurements. Because a low-Earth-orbit satellite moves at several kilometers per second, the relativistic Doppler effect shifts the received photon's frequency. If that shift is large relative to the photon's spectral width, the photons become distinguishable and interference visibility drops.
 
 Our goal was to build a Python simulator to model real satellite passes, compute the resulting relativistic Doppler shift, and quantify its impact on interference visibility.
+
 
 ## How the simulator works
 
@@ -29,6 +33,7 @@ We built the simulator around **Orekit** (an open-source space dynamics engine w
 - **Physics & quantum model (`src/physics.py`):** Computes radial velocity along the line of sight (accounting for Earth's rotation and light travel time), classical vs. relativistic Doppler shifts, satellite distance, elevation angle, and Hong-Ou-Mandel interference visibility for Gaussian wave packets.
 - **Simulation & visualization (`src/orbit.py`, `run.py`, `examples.py`):** Runs the time-stepped propagation loop over a selected pass and generates plots (3D orbit, radial velocity, elevation, Doppler shift, and visibility) across preset satellites (Micius, SpooQy, IXPE) and ground stations.
 
+
 ## Role in the team
 
 While the team split the theoretical orbital mechanics and quantum physics derivations, I was responsible for the simulator codebase:
@@ -37,6 +42,7 @@ While the team split the theoretical orbital mechanics and quantum physics deriv
 - **Software architecture & refactoring:** Reorganized the early prototype into clean, decoupled modules (`model`, `detection`, `physics`, `orbit`, and a single `run.py` entry point), fixed circular imports, added multi-satellite/station presets (`examples.py`), and translated and documented the codebase in English.
 - **Physics, documentation, and deliverables:** Contributed to the Hong-Ou-Mandel visibility derivation in LaTeX, wrote the software architecture section of the final report, and worked on the project poster and presentations.
 
+
 ## Results and takeaways
 
 For a real pass of the Micius satellite (~500 km polar orbit) over Paris, radial velocity swings by roughly ±4 km/s over a ~4-minute visibility window. At optical wavelengths, this produces a Doppler shift of several GHz—enough to strongly degrade Hong-Ou-Mandel visibility for narrowband photons unless frequency compensation is applied. Even the second-order difference between classical and relativistic Doppler (tens of kHz) becomes relevant for high-precision measurements.
@@ -44,3 +50,14 @@ For a real pass of the Micius satellite (~500 km polar orbit) over Paris, radial
 **Main takeaways:**
 - Integrating a production Java library like Orekit from Python taught me to build thin, clean wrapper layers so the rest of the simulation stays readable and easy to modify.
 - Refactoring early paid off: separating orbital mechanics, event detection, physics equations, and plotting made it straightforward to add the quantum visibility model and test new satellites later in the project.
+
+
+## Poster
+
+<iframe 
+  src={poster} 
+  width="100%" 
+  height="600px"
+  class="rounded"
+  title="Aperçu du PDF"
+/>
