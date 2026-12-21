@@ -3,6 +3,7 @@ author: Alberto Perdomo
 pubDatetime: 2024-09-08T20:58:52.737Z
 modDatetime: 2026-11-15T10:00:00.000Z
 title: How to add LaTeX Equations in Astro blog posts
+draft: true
 tags:
   - docs
 description: Learn how to add LaTeX equations in Astro blog posts using Markdown, KaTeX, and remark/rehype plugins.
