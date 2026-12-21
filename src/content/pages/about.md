@@ -3,7 +3,7 @@ title: "About me"
 description: "About me"
 ---
 
-I’m Tom Dugail, a 21-year-old Franco-Belgian student at Télécom Paris, France’s top school for computer science.
+I’m Tom Dugail, a 21-year-old Franco-Belgian student at Télécom Paris, part of Institut Polytechnique de Paris, France’s top school for computer science.
 
 ## International Experience
 
@@ -11,7 +11,7 @@ I’ve been fortunate enough to move more than 10 times across 5 different count
 
 ## Outside of My Studies
 
-I’m passionate about endurance sports, particularly ultra-trail running, which I pursue intensively. In 2026, I participated in 6 trail races ranging from 50 to 100 km, including the Swiss Canyon Trail (53 km, 2,200 m elevation gain) and the legendary Saintélyon (80 km, 2,300 m elevation gain).
+I’m passionate about endurance sports, particularly ultra-trail running, which I pursue intensively. In 2026, I participated in six trail races in the 50K and 100K categories, including the Swiss Canyon Trail (53km, 2,200m elevation gain) and the legendary Saintélyon (80km, 2,300m elevation gain).
 For 2027, my goal is to compete in a half-Ironman triathlon: a 1.9 km swim followed by a 90 km bike ride and a 21 km run.
 
 ## Education
